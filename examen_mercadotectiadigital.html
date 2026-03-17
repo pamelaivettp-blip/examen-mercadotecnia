@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen — Mercadotecnia Digital | 5° Cuatrimestre</title>
+<style>
+  :root {
+    --purple: #534AB7;
+    --purple-light: #EEEDFE;
+    --purple-dark: #3C3489;
+    --teal: #0F6E56;
+    --teal-light: #E1F5EE;
+    --coral: #D85A30;
+    --coral-light: #FAECE7;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --red: #A32D2D;
+    --red-light: #FCEBEB;
+    --green: #3B6D11;
+    --green-light: #EAF3DE;
+    --gray: #888780;
+    --gray-light: #F1EFE8;
+    --text: #2C2C2A;
+    --text-muted: #5F5E5A;
+    --border: rgba(44,44,42,0.15);
+    --bg: #FFFFFF;
+    --bg2: #F9F8F5;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg2); color: var(--text); min-height: 100vh; }
+
+  /* PANTALLA DE INICIO */
+  #screen-start { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 2rem; }
+  .start-card { background: var(--bg); border-radius: var(--radius); border: 1px solid var(--border); padding: 2.5rem; max-width: 600px; width: 100%; box-shadow: var(--shadow); }
+  .start-card h1 { font-size: 1.5rem; font-weight: 700; color: var(--purple-dark); margin-bottom: 0.3rem; }
+  .start-card .subtitle { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem; }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.5rem; }
+  .info-item { background: var(--bg2); border-radius: var(--radius-sm); padding: 12px 16px; }
+  .info-item .label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .info-item .value { font-weight: 600; color: var(--text); font-size: 1rem; }
+  .rules { background: var(--amber-light); border-radius: var(--radius-sm); padding: 1rem 1.2rem; margin-bottom: 1.5rem; border-left: 3px solid var(--amber); }
+  .rules h3 { font-size: 0.85rem; font-weight: 600; color: var(--amber); margin-bottom: 0.5rem; }
+  .rules ul { padding-left: 1.2rem; font-size: 0.88rem; color: #633806; line-height: 1.8; }
+  .btn-start { width: 100%; background: var(--purple); color: #fff; border: none; border-radius: var(--radius-sm); padding: 14px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+  .btn-start:hover { background: var(--purple-dark); }
+  .input-name { width: 100%; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 0.95rem; margin-bottom: 1rem; outline: none; }
+  .input-name:focus { border-color: var(--purple); }
+
+  /* PANTALLA DE EXAMEN */
+  #screen-exam { display: none; min-height: 100vh; }
+  .exam-header { background: var(--bg); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .exam-header .left { display: flex; flex-direction: column; }
+  .exam-header .course { font-size: 0.78rem; color: var(--text-muted); }
+  .exam-header .progress-info { font-size: 0.95rem; font-weight: 600; color: var(--purple-dark); }
+  .timer-box { background: var(--purple-light); border-radius: var(--radius-sm); padding: 8px 16px; text-align: center; }
+  .timer-box .timer-label { font-size: 0.7rem; color: var(--purple); text-transform: uppercase; letter-spacing: 0.05em; }
+  .timer-box .timer-value { font-size: 1.4rem; font-weight: 700; color: var(--purple-dark); font-variant-numeric: tabular-nums; }
+  .timer-box.warning { background: var(--amber-light); }
+  .timer-box.warning .timer-value { color: var(--amber); }
+  .timer-box.danger { background: var(--red-light); animation: pulse 1s infinite; }
+  .timer-box.danger .timer-value { color: var(--red); }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.7; } }
+
+  .progress-bar-wrap { height: 4px; background: var(--gray-light); }
+  .progress-bar-fill { height: 4px; background: var(--purple); transition: width 0.4s; }
+
+  .exam-body { max-width: 760px; margin: 0 auto; padding: 2rem 1.5rem 5rem; }
+
+  /* TARJETA DE PREGUNTA */
+  .question-card { background: var(--bg); border-radius: var(--radius); border: 1px solid var(--border); padding: 1.8rem; margin-bottom: 1.5rem; box-shadow: var(--shadow); }
+  .q-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 1.2rem; }
+  .q-num { background: var(--purple); color: #fff; border-radius: 50%; width: 32px; height: 32px; min-width: 32px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; }
+  .q-type-badge { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; padding: 3px 10px; border-radius: 20px; margin-bottom: 4px; display: inline-block; }
+  .badge-vf { background: var(--teal-light); color: var(--teal); }
+  .badge-om { background: var(--purple-light); color: var(--purple-dark); }
+  .badge-ab { background: var(--coral-light); color: var(--coral); }
+  .badge-cp { background: var(--amber-light); color: var(--amber); }
+  .q-text { font-size: 1rem; line-height: 1.65; color: var(--text); }
+  .q-case { background: var(--bg2); border-radius: var(--radius-sm); border-left: 3px solid var(--amber); padding: 1rem 1.2rem; margin-bottom: 1rem; font-size: 0.9rem; color: var(--text-muted); line-height: 1.6; }
+  .q-case strong { color: var(--text); }
+
+  /* OPCIONES */
+  .options { display: flex; flex-direction: column; gap: 10px; margin-top: 1rem; }
+  .option-label { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; padding: 12px 16px; border-radius: var(--radius-sm); border: 1.5px solid var(--border); background: var(--bg); transition: all 0.15s; }
+  .option-label:hover { border-color: var(--purple); background: var(--purple-light); }
+  .option-label input[type=radio] { accent-color: var(--purple); margin-top: 2px; min-width: 16px; }
+  .option-label.selected { border-color: var(--purple); background: var(--purple-light); }
+  .option-text { font-size: 0.93rem; line-height: 1.5; }
+
+  /* VERDADERO/FALSO */
+  .vf-options { display: flex; gap: 12px; margin-top: 1rem; }
+  .vf-btn { flex: 1; border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 14px; font-size: 0.95rem; font-weight: 600; cursor: pointer; background: var(--bg); transition: all 0.15s; }
+  .vf-btn.vf-true:hover, .vf-btn.vf-true.active { background: var(--teal-light); border-color: var(--teal); color: var(--teal); }
+  .vf-btn.vf-false:hover, .vf-btn.vf-false.active { background: var(--coral-light); border-color: var(--coral); color: var(--coral); }
+
+  /* ABIERTA */
+  .open-textarea { width: 100%; border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 0.93rem; line-height: 1.6; resize: vertical; min-height: 110px; font-family: inherit; outline: none; margin-top: 1rem; }
+  .open-textarea:focus { border-color: var(--purple); }
+  .char-count { font-size: 0.75rem; color: var(--text-muted); text-align: right; margin-top: 4px; }
+
+  /* NAV BOTTOM */
+  .nav-bottom { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg); border-top: 1px solid var(--border); padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; z-index: 100; }
+  .btn-nav { padding: 10px 22px; border-radius: var(--radius-sm); font-size: 0.9rem; font-weight: 600; cursor: pointer; border: 1.5px solid var(--purple); transition: all 0.15s; }
+  .btn-nav.secondary { color: var(--purple); background: transparent; }
+  .btn-nav.secondary:hover { background: var(--purple-light); }
+  .btn-nav.primary { background: var(--purple); color: #fff; }
+  .btn-nav.primary:hover { background: var(--purple-dark); }
+  .btn-nav:disabled { opacity: 0.4; cursor: not-allowed; }
+  .q-dots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .q-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--gray-light); border: 1px solid var(--border); cursor: pointer; }
+  .q-dot.answered { background: var(--purple); border-color: var(--purple); }
+  .q-dot.current { border: 2px solid var(--purple-dark); }
+
+  /* PANTALLA RESULTADO */
+  #screen-result { display: none; min-height: 100vh; display: none; align-items: center; justify-content: center; padding: 2rem; }
+  .result-card { background: var(--bg); border-radius: var(--radius); border: 1px solid var(--border); padding: 2.5rem; max-width: 600px; width: 100%; box-shadow: var(--shadow); text-align: center; }
+  .score-circle { width: 110px; height: 110px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 1.5rem; }
+  .score-circle.pass { background: var(--green-light); border: 4px solid var(--green); }
+  .score-circle.fail { background: var(--red-light); border: 4px solid var(--red); }
+  .score-circle .score-num { font-size: 2rem; font-weight: 800; }
+  .score-circle.pass .score-num { color: var(--green); }
+  .score-circle.fail .score-num { color: var(--red); }
+  .score-circle .score-label { font-size: 0.75rem; color: var(--text-muted); }
+  .result-card h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .result-card p { color: var(--text-muted); margin-bottom: 1.5rem; }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.5rem; }
+  .result-stat { background: var(--bg2); border-radius: var(--radius-sm); padding: 12px; }
+  .result-stat .stat-label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; }
+  .result-stat .stat-val { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+
+  /* PENALIZACIÓN */
+  #penalty-overlay { display: none; position: fixed; inset: 0; background: rgba(163,45,45,0.97); z-index: 9999; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2rem; }
+  #penalty-overlay.show { display: flex; }
+  #penalty-overlay h2 { color: #fff; font-size: 1.8rem; margin-bottom: 0.5rem; }
+  #penalty-overlay p { color: rgba(255,255,255,0.85); font-size: 1rem; margin-bottom: 1rem; max-width: 480px; }
+  .penalty-count { font-size: 4rem; font-weight: 800; color: #fff; margin: 0.5rem 0; }
+  .penalty-note { background: rgba(255,255,255,0.15); border-radius: var(--radius-sm); padding: 12px 20px; color: #fff; font-size: 0.9rem; margin-top: 1rem; max-width: 400px; }
+  .btn-back { margin-top: 1.5rem; background: #fff; color: var(--red); border: none; border-radius: var(--radius-sm); padding: 12px 28px; font-weight: 700; font-size: 1rem; cursor: pointer; }
+
+  /* Tiempo agotado */
+  #time-overlay { display: none; position: fixed; inset: 0; background: rgba(44,44,42,0.96); z-index: 9998; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2rem; }
+  #time-overlay.show { display: flex; }
+  #time-overlay h2 { color: #fff; font-size: 2rem; margin-bottom: 0.5rem; }
+  #time-overlay p { color: rgba(255,255,255,0.7); }
+
+  @media (max-width: 560px) {
+    .info-grid { grid-template-columns: 1fr; }
+    .result-grid { grid-template-columns: 1fr; }
+    .exam-header { padding: 10px 14px; }
+    .exam-body { padding: 1rem 0.8rem 5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- OVERLAY PENALIZACIÓN -->
+<div id="penalty-overlay">
+  <h2>⚠ Infracción detectada</h2>
+  <p>Saliste de esta pestaña o minimizaste el navegador. Cada infracción reduce tu tiempo disponible.</p>
+  <div class="penalty-count" id="penalty-num">1</div>
+  <p style="font-size:0.85rem;color:rgba(255,255,255,0.7)">infracciones registradas</p>
+  <div class="penalty-note" id="penalty-msg">Se han descontado <strong>5 minutos</strong> de tu tiempo restante.</div>
+  <button class="btn-back" id="btn-back-exam">Volver al examen</button>
+</div>
+
+<!-- OVERLAY TIEMPO AGOTADO -->
+<div id="time-overlay">
+  <h2>Tiempo agotado</h2>
+  <p>El tiempo del examen terminó. Tu examen fue enviado automáticamente.</p>
+</div>
+
+<!-- PANTALLA INICIO -->
+<div id="screen-start">
+  <div class="start-card">
+    <h1>Examen Parcial</h1>
+    <p class="subtitle">Mercadotecnia Digital — 5° Cuatrimestre</p>
+    <div class="info-grid">
+      <div class="info-item"><div class="label">Preguntas</div><div class="value">20 aleatorias</div></div>
+      <div class="info-item"><div class="label">Duración</div><div class="value">60 minutos</div></div>
+      <div class="info-item"><div class="label">Temas</div><div class="value">Proceso de decisión de compra,  Mix de Marketing Digital, Segmentación, Storytelling</div></div>
+      <div class="info-item"><div class="label">Tipos</div><div class="value">Abierta, Opción múltiple, V/F, Caso práctico</div></div>
+    </div>
+    <div class="rules">
+      <h3>📋 Reglas importantes</h3>
+      <ul>
+        <li><strong>Solo se permite un intento.</strong> Una vez que inicies no podrás volver a entrar.</li>
+        <li>No cierres ni cambies de pestaña durante el examen.</li>
+        <li>Cada vez que salgas de la pestaña se descontarán 5 minutos.</li>
+        <li>A la 3.ª infracción, el examen se cerrará automáticamente.</li>
+        <li>Responde todas las preguntas antes de enviar.</li>
+      </ul>
+    </div>
+    <input class="input-name" id="student-name" type="text" placeholder="Nombre completo…" maxlength="80" />
+    <input class="input-name" id="student-matricula" type="text" placeholder="Número de matrícula…" maxlength="30" style="margin-top:0;" />
+    <div id="start-error" style="color:var(--red);font-size:0.85rem;min-height:1.2em;margin-bottom:0.6rem;text-align:center;"></div>
+    <button class="btn-start" id="btn-start" onclick="startExam()">Iniciar examen</button>
+    <div style="text-align:center;margin-top:1rem;">
+      <button onclick="document.getElementById('teacher-modal').style.display='flex';" style="background:transparent;border:none;color:var(--text-muted);font-size:0.82rem;cursor:pointer;text-decoration:underline;">Acceso Profesor</button>
+    </div>
+  </div>
+</div>
+
+<!-- PANTALLA EXAMEN -->
+<div id="screen-exam">
+  <div class="exam-header">
+    <div class="left">
+      <span class="course">Mercadotecnia Digital</span>
+      <span class="progress-info" id="progress-info">Pregunta 1 de 20</span>
+    </div>
+    <div class="timer-box" id="timer-box">
+      <div class="timer-label">Tiempo restante</div>
+      <div class="timer-value" id="timer-display">60:00</div>
+    </div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-bar" style="width:5%"></div></div>
+  <div class="exam-body" id="exam-body"></div>
+  <div class="nav-bottom">
+    <button class="btn-nav secondary" id="btn-prev" onclick="navigate(-1)" disabled>← Anterior</button>
+    <div class="q-dots" id="q-dots"></div>
+    <button class="btn-nav primary" id="btn-next" onclick="navigate(1)">Siguiente →</button>
+  </div>
+</div>
+
+<!-- PANTALLA RESULTADO -->
+<div id="screen-result">
+  <div class="result-card">
+    <div class="score-circle" id="score-circle">
+      <span class="score-num" id="score-num">—</span>
+      <span class="score-label">/ 100</span>
+    </div>
+    <div id="score-badge" style="display:inline-block;padding:4px 16px;border-radius:20px;font-size:0.85rem;font-weight:600;margin-bottom:1rem;"></div>
+    <h2 id="result-title">Examen enviado</h2>
+    <p id="result-subtitle">Tu profesor revisará las respuestas abiertas y los casos prácticos para la calificación final.</p>
+    <div class="result-grid">
+      <div class="result-stat"><div class="stat-label">Estudiante</div><div class="stat-val" id="res-name">—</div></div>
+      <div class="result-stat"><div class="stat-label">Tiempo utilizado</div><div class="stat-val" id="res-time">—</div></div>
+      <div class="result-stat"><div class="stat-label">Respondidas</div><div class="stat-val" id="res-answered">—</div></div>
+      <div class="result-stat"><div class="stat-label">Infracciones</div><div class="stat-val" id="res-infractions">—</div></div>
+    </div>
+    <div style="background:var(--teal-light);border-radius:var(--radius-sm);padding:12px 16px;border-left:3px solid var(--teal);font-size:0.85rem;color:#085041;">
+      <strong>Nota para el alumno:</strong> La calificación mostrada corresponde a las preguntas de opción múltiple y verdadero/falso calificadas automáticamente. Las preguntas abiertas y casos prácticos serán revisados por tu profesor para la calificación definitiva.
+    </div>
+  </div>
+</div>
+
+<!-- PANTALLA PROFESOR -->
+<div id="screen-teacher" style="display:none;min-height:100vh;background:var(--bg2);padding:2rem;">
+  <div style="max-width:900px;margin:0 auto;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:12px;">
+      <div>
+        <h2 style="font-size:1.4rem;font-weight:700;color:var(--purple-dark);">Panel del Profesor</h2>
+        <p style="font-size:0.85rem;color:var(--text-muted);">Mercadotecnia Digital — 5° Cuatrimestre</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button onclick="showTab('tab-results')" id="btn-tab-results" style="background:var(--purple);color:#fff;border:none;border-radius:var(--radius-sm);padding:9px 18px;font-weight:600;cursor:pointer;font-size:0.88rem;">Resultados</button>
+        <button onclick="showTab('tab-unlock')" id="btn-tab-unlock" style="background:transparent;color:var(--purple);border:1px solid var(--purple);border-radius:var(--radius-sm);padding:9px 18px;font-weight:600;cursor:pointer;font-size:0.88rem;">Desbloquear alumnos</button>
+        <button onclick="exportCSV()" style="background:var(--teal);color:#fff;border:none;border-radius:var(--radius-sm);padding:9px 18px;font-weight:600;cursor:pointer;font-size:0.88rem;">Exportar CSV</button>
+        <button onclick="clearResults()" style="background:transparent;color:var(--red);border:1px solid var(--red);border-radius:var(--radius-sm);padding:9px 18px;font-weight:600;cursor:pointer;font-size:0.88rem;">Borrar registros</button>
+        <button onclick="document.getElementById('screen-teacher').style.display='none';document.getElementById('screen-start').style.display='flex';" style="background:transparent;color:var(--text-muted);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 18px;font-weight:600;cursor:pointer;font-size:0.88rem;">← Salir</button>
+      </div>
+    </div>
+    <div id="tab-results">
+      <div id="teacher-stats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:1.5rem;"></div>
+      <div style="background:var(--bg);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;">
+        <div style="overflow-x:auto;">
+          <table id="results-table" style="width:100%;border-collapse:collapse;font-size:0.88rem;"></table>
+        </div>
+      </div>
+      <div id="detail-panel" style="margin-top:1.5rem;"></div>
+    </div>
+    <div id="tab-unlock" style="display:none;">
+      <div style="background:var(--bg);border-radius:var(--radius);border:1px solid var(--border);padding:1.5rem;margin-bottom:1rem;">
+        <h3 style="font-size:1rem;font-weight:700;color:var(--purple-dark);margin-bottom:0.5rem;">Desbloquear alumno manualmente</h3>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem;">Si un alumno tuvo un problema técnico (se cerró el navegador, error de conexión) puedes borrar su registro de intento para que pueda volver a entrar.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+          <div style="flex:1;min-width:200px;">
+            <label style="font-size:0.78rem;color:var(--text-muted);display:block;margin-bottom:4px;">Matrícula a desbloquear</label>
+            <input id="unlock-input" type="text" placeholder="Número de matrícula…" style="width:100%;border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 14px;font-size:0.92rem;outline:none;" />
+          </div>
+          <button onclick="unlockStudent()" style="background:var(--teal);color:#fff;border:none;border-radius:var(--radius-sm);padding:10px 20px;font-weight:600;cursor:pointer;font-size:0.9rem;white-space:nowrap;">Desbloquear</button>
+        </div>
+        <div id="unlock-msg" style="margin-top:10px;font-size:0.85rem;min-height:1.2em;"></div>
+      </div>
+      <div style="background:var(--bg);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;">
+        <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:0.9rem;font-weight:600;color:var(--text);">Intentos registrados</span>
+          <button onclick="loadAttempts()" style="background:var(--purple-light);color:var(--purple-dark);border:none;border-radius:6px;padding:5px 12px;cursor:pointer;font-size:0.8rem;font-weight:600;">Actualizar</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table id="attempts-table" style="width:100%;border-collapse:collapse;font-size:0.88rem;"></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONTRASEÑA PROFESOR -->
+<div id="teacher-modal" style="display:none;position:fixed;inset:0;background:rgba(44,44,42,0.6);z-index:999;align-items:center;justify-content:center;">
+  <div style="background:var(--bg);border-radius:var(--radius);padding:2rem;max-width:380px;width:90%;box-shadow:var(--shadow);">
+    <h3 style="font-weight:700;margin-bottom:0.4rem;color:var(--purple-dark);">Acceso Profesor</h3>
+    <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:1rem;">Ingresa la contraseña para ver los resultados.</p>
+    <input id="teacher-pwd" type="password" placeholder="Contraseña" style="width:100%;border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;font-size:0.95rem;margin-bottom:0.6rem;outline:none;" onkeydown="if(event.key==='Enter')checkTeacherPwd()" />
+    <p id="pwd-error" style="color:var(--red);font-size:0.82rem;min-height:1.2em;margin-bottom:0.6rem;"></p>
+    <div style="display:flex;gap:10px;">
+      <button onclick="checkTeacherPwd()" style="flex:1;background:var(--purple);color:#fff;border:none;border-radius:var(--radius-sm);padding:10px;font-weight:600;cursor:pointer;">Entrar</button>
+      <button onclick="document.getElementById('teacher-modal').style.display='none';" style="flex:1;background:transparent;border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;font-weight:600;cursor:pointer;color:var(--text-muted);">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+let selectedQuestions = [];
+let currentIndex = 0;
+let answers = {};
+let timerInterval = null;
+let timeLeft = 3600;
+let startTime = null;
+let penalties = 0;
+let studentName = '';
+let examFinished = false;
+let penaltyActive = false;
+
+function shuffle(arr) {
+  let a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+let studentMatricula = '';
+const FB_URL = 'https://examenmercadotectiadigital-default-rtdb.firebaseio.com/';
+
+async function startExam() {
+  var ALL_QUESTIONS = await getQuestions()
+  const nameVal = document.getElementById('student-name').value.trim();
+  const matVal  = document.getElementById('student-matricula').value.trim();
+  const errEl   = document.getElementById('start-error');
+  errEl.textContent = '';
+
+  if (!nameVal) { errEl.textContent = 'Por favor escribe tu nombre completo.'; return; }
+  if (!matVal)  { errEl.textContent = 'Por favor escribe tu número de matrícula.'; return; }
+
+  const btn = document.getElementById('btn-start');
+  btn.disabled = true;
+  btn.textContent = 'Verificando…';
+
+  try {
+    // Check if matricula already attempted
+    const existing = await fbCheckMatricula(matVal);
+    if (existing) {
+      errEl.textContent = '⚠ Esta matrícula ya tiene un intento registrado. Comunícate con tu profesor si crees que es un error.';
+      btn.disabled = false;
+      btn.textContent = 'Iniciar examen';
+      return;
+    }
+
+    // Register attempt immediately so no second tab can sneak in
+    await fbRegisterAttempt(matVal, nameVal);
+
+    studentName = nameVal;
+    studentMatricula = matVal;
+
+    selectedQuestions = shuffle(ALL_QUESTIONS).slice(0, 20);
+    document.getElementById('screen-start').style.display = 'none';
+    document.getElementById('screen-exam').style.display = 'block';
+
+    renderDots();
+    renderQuestion(0);
+    startTimer();
+    startTime = Date.now();
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('blur', handleBlur);
+
+  } catch(e) {
+    errEl.textContent = 'Error de conexión: ' + e.message + '. Verifica tu internet e intenta de nuevo.';
+    btn.disabled = false;
+    btn.textContent = 'Iniciar examen';
+  }
+}
+
+function handleVisibility() {
+  if (document.hidden && !examFinished && !penaltyActive) triggerPenalty();
+}
+function handleBlur() {
+  if (!examFinished && !penaltyActive) triggerPenalty();
+}
+
+function triggerPenalty() {
+  if (examFinished) return;
+  penalties++;
+  penaltyActive = true;
+  const minutes = 5;
+  timeLeft = Math.max(0, timeLeft - minutes * 60);
+  const overlay = document.getElementById('penalty-overlay');
+  document.getElementById('penalty-num').textContent = penalties;
+  document.getElementById('penalty-msg').innerHTML = `Se han descontado <strong>${minutes} minutos</strong> de tu tiempo restante.`;
+  overlay.classList.add('show');
+  
+  if (penalties >= 3) {
+    document.getElementById('penalty-msg').innerHTML = '<strong>Has alcanzado el límite de infracciones. El examen se cerrará al presionar el botón.</strong>';
+    document.getElementById('btn-back-exam').textContent = 'Ver resultados';
+    document.getElementById('btn-back-exam').onclick = () => { overlay.classList.remove('show'); finishExam(); };
+  }
+}
+
+document.getElementById('btn-back-exam').addEventListener('click', function() {
+  if (penalties < 3) {
+    document.getElementById('penalty-overlay').classList.remove('show');
+    penaltyActive = false;
+  }
+});
+
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      document.getElementById('time-overlay').classList.add('show');
+      setTimeout(finishExam, 2000);
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+  const s = (timeLeft % 60).toString().padStart(2, '0');
+  document.getElementById('timer-display').textContent = `${m}:${s}`;
+  const box = document.getElementById('timer-box');
+  box.className = 'timer-box';
+  if (timeLeft < 300) box.classList.add('danger');
+  else if (timeLeft < 600) box.classList.add('warning');
+}
+
+function renderDots() {
+  const wrap = document.getElementById('q-dots');
+  wrap.innerHTML = '';
+  selectedQuestions.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'q-dot' + (i === currentIndex ? ' current' : '') + (answers[i] !== undefined ? ' answered' : '');
+    d.onclick = () => goTo(i);
+    wrap.appendChild(d);
+  });
+}
+
+function renderQuestion(idx) {
+  currentIndex = idx;
+  const q = selectedQuestions[idx];
+  const body = document.getElementById('exam-body');
+
+  let badge = '';
+  let badgeClass = '';
+  if (q.type === 'vf') { badge = 'Verdadero / Falso'; badgeClass = 'badge-vf'; }
+  else if (q.type === 'om') { badge = 'Opción Múltiple'; badgeClass = 'badge-om'; }
+  else if (q.type === 'ab') { badge = 'Pregunta Abierta'; badgeClass = 'badge-ab'; }
+  else if (q.type === 'cp') { badge = 'Caso Práctico'; badgeClass = 'badge-cp'; }
+
+  let html = `<div class="question-card">
+    <div class="q-header">
+      <div class="q-num">${idx + 1}</div>
+      <div>
+        <span class="q-type-badge ${badgeClass}">${badge}</span>
+        <p style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Tema: ${q.topic}</p>
+      </div>
+    </div>`;
+
+  if (q.type === 'cp') {
+    html += `<div class="q-case"><strong>Situación:</strong> ${q.caso}</div>`;
+  }
+  html += `<p class="q-text">${q.text}</p>`;
+
+  if (q.type === 'vf') {
+    const cur = answers[idx];
+    html += `<div class="vf-options">
+      <button class="vf-btn vf-true ${cur === 'V' ? 'active' : ''}" onclick="answerVF(${idx},'V')">✓ Verdadero</button>
+      <button class="vf-btn vf-false ${cur === 'F' ? 'active' : ''}" onclick="answerVF(${idx},'F')">✗ Falso</button>
+    </div>`;
+  } else if (q.type === 'om') {
+    html += `<div class="options">`;
+    q.options.forEach((opt, oi) => {
+      const checked = answers[idx] === oi;
+      html += `<label class="option-label ${checked ? 'selected' : ''}" onclick="answerOM(${idx},${oi})">
+        <input type="radio" name="q${idx}" ${checked ? 'checked' : ''} onchange="answerOM(${idx},${oi})" />
+        <span class="option-text">${String.fromCharCode(65+oi)}. ${opt}</span>
+      </label>`;
+    });
+    html += `</div>`;
+  } else if (q.type === 'ab' || q.type === 'cp') {
+    const val = answers[idx] || '';
+    html += `<textarea class="open-textarea" id="open-${idx}" placeholder="Escribe tu respuesta aquí..." oninput="answerOpen(${idx})">${val}</textarea>
+    <div class="char-count" id="cc-${idx}">${val.length} caracteres</div>`;
+  }
+
+  html += `</div>`;
+
+  if (idx === selectedQuestions.length - 1) {
+    html += `<button class="btn-nav primary" onclick="confirmFinish()" style="width:100%;margin-top:0.5rem;padding:14px;font-size:1rem;">Enviar examen</button>`;
+  }
+
+  body.innerHTML = html;
+
+  document.getElementById('progress-info').textContent = `Pregunta ${idx + 1} de ${selectedQuestions.length}`;
+  document.getElementById('progress-bar').style.width = `${((idx + 1) / selectedQuestions.length) * 100}%`;
+  document.getElementById('btn-prev').disabled = idx === 0;
+  document.getElementById('btn-next').disabled = idx === selectedQuestions.length - 1;
+  document.getElementById('btn-next').textContent = idx === selectedQuestions.length - 1 ? 'Enviar ✓' : 'Siguiente →';
+  renderDots();
+  window.scrollTo(0, 0);
+}
+
+function answerVF(idx, val) {
+  answers[idx] = val;
+  renderQuestion(idx);
+}
+function answerOM(idx, val) {
+  answers[idx] = val;
+  renderQuestion(idx);
+}
+function answerOpen(idx) {
+  const ta = document.getElementById(`open-${idx}`);
+  if (ta) {
+    answers[idx] = ta.value;
+    const cc = document.getElementById(`cc-${idx}`);
+    if (cc) cc.textContent = ta.value.length + ' caracteres';
+  }
+}
+
+function navigate(dir) {
+  // Save open answers before navigating
+  const ta = document.getElementById(`open-${currentIndex}`);
+  if (ta) answers[currentIndex] = ta.value;
+  
+  const next = currentIndex + dir;
+  if (next >= 0 && next < selectedQuestions.length) renderQuestion(next);
+  else if (next >= selectedQuestions.length) confirmFinish();
+}
+
+function goTo(idx) {
+  const ta = document.getElementById(`open-${currentIndex}`);
+  if (ta) answers[currentIndex] = ta.value;
+  renderQuestion(idx);
+}
+
+function confirmFinish() {
+  const ta = document.getElementById(`open-${currentIndex}`);
+  if (ta) answers[currentIndex] = ta.value;
+  
+  const unanswered = selectedQuestions.filter((_, i) => answers[i] === undefined || answers[i] === '').length;
+  if (unanswered > 0) {
+    if (!confirm(`Tienes ${unanswered} pregunta(s) sin responder. ¿Deseas enviar el examen de todas formas?`)) return;
+  } else {
+    if (!confirm('¿Estás seguro de que deseas enviar tu examen?')) return;
+  }
+  finishExam();
+}
+
+// ── FIREBASE CONFIG ──────────────────────────────────────────────
+
+async function fbPush(data) {
+  const res = await fetch(`${FB_URL}/resultados.json`, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(data)
+  });
+  if (!res.ok) throw new Error('Firebase error ' + res.status);
+  return res.json();
+}
+
+async function getQuestions() {
+  const res = await fetch(`${FB_URL}/questions.json`);
+  if (!res.ok) throw new Error('Firebase error ' + res.status);
+  return res.json();
+}
+
+async function fbGetAll() {
+  const res = await fetch(`${FB_URL}/resultados.json`);
+  if (!res.ok) throw new Error('Firebase error ' + res.status);
+  const data = await res.json();
+  if (!data) return [];
+  return Object.entries(data).map(([key, val]) => ({_key: key, ...val}));
+}
+
+async function fbDelete(key) {
+  await fetch(`${FB_URL}/resultados/${key}.json`, {method:'DELETE'});
+}
+
+async function fbCheckMatricula(matricula) {
+  // Returns true if this matricula already has a registered attempt
+  const key = matricula.replace(/[^a-zA-Z0-9_-]/g, '_');
+  const res = await fetch(`${FB_URL}/intentos/${key}.json`);
+  if (!res.ok) throw new Error('Firebase error ' + res.status);
+  const data = await res.json();
+  return data !== null;
+}
+
+async function fbRegisterAttempt(matricula, name) {
+  const key = matricula.replace(/[^a-zA-Z0-9_-]/g, '_');
+  const res = await fetch(`${FB_URL}/intentos/${key}.json`, {
+    method: 'PUT',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ name, matricula, timestamp: Date.now(), date: new Date().toLocaleString('es-MX') })
+  });
+  if (!res.ok) throw new Error('Firebase error ' + res.status);
+}
+
+async function fbUnlockMatricula(matricula) {
+  const key = matricula.replace(/[^a-zA-Z0-9_-]/g, '_');
+  await fetch(`${FB_URL}/intentos/${key}.json`, {method:'DELETE'});
+}
+
+async function fbGetAllAttempts() {
+  const res = await fetch(`${FB_URL}/intentos.json`);
+  if (!res.ok) throw new Error('Firebase error ' + res.status);
+  const data = await res.json();
+  if (!data) return [];
+  return Object.entries(data).map(([key, val]) => ({_key: key, ...val}));
+}
+
+const VF_ANSWERS = {1:'F', 2:'V', 3:'V', 4:'F', 5:'V', 6:'F', 7:'F', 8:'V', 9:'V', 10:'V', 11:'V', 12:'F', 13:'V', 14:'F', 15:'V'};
+
+function calcScore() {
+  let autoScore = 0, autoCount = 0, openAnswered = 0, openCount = 0;
+  selectedQuestions.forEach((q, i) => {
+    if (q.type === 'vf') {
+      autoCount++;
+      if (answers[i] === VF_ANSWERS[q.id]) autoScore += 5;
+    } else if (q.type === 'om') {
+      autoCount++;
+      if (answers[i] === q.answer) autoScore += 5;
+    } else {
+      openCount++;
+      if (answers[i] && answers[i].toString().trim().length > 10) openAnswered++;
+    }
+  });
+  return { autoScore, autoCount, openAnswered, openCount };
+}
+
+// ── FINISH EXAM ───────────────────────────────────────────────────
+async function finishExam() {
+  if (examFinished) return;
+  examFinished = true;
+  clearInterval(timerInterval);
+  document.removeEventListener('visibilitychange', handleVisibility);
+  window.removeEventListener('blur', handleBlur);
+
+  const elapsed = Math.round((Date.now() - startTime) / 1000);
+  const em = Math.floor(elapsed / 60).toString().padStart(2,'0');
+  const es = (elapsed % 60).toString().padStart(2,'0');
+  const timeStr = `${em}:${es}`;
+  const answered = Object.keys(answers).filter(k => answers[k] !== undefined && answers[k] !== '').length;
+  const score = calcScore();
+  const displayScore = score.autoScore;
+
+  const record = {
+    name: studentName,
+    matricula: studentMatricula,
+    date: new Date().toLocaleString('es-MX'),
+    timestamp: Date.now(),
+    time: timeStr,
+    score: displayScore,
+    autoCount: score.autoCount,
+    openAnswered: score.openAnswered,
+    openCount: score.openCount,
+    answered,
+    total: selectedQuestions.length,
+    penalties,
+    questions: selectedQuestions.map((q, i) => ({
+      id: q.id,
+      type: q.type,
+      topic: q.topic,
+      text: q.text.substring(0, 120),
+      fullText: q.text,
+      caso: q.caso || null,
+      options: q.options || null,
+      answer: answers[i] !== undefined ? answers[i] : '',
+      correctAnswer: q.type === 'vf' ? VF_ANSWERS[q.id] : (q.type === 'om' ? q.answer : null),
+      correct: q.type === 'vf' ? (answers[i] === VF_ANSWERS[q.id]) : (q.type === 'om' ? (answers[i] === q.answer) : null)
+    }))
+  };
+
+  // Show result screen immediately (don't wait for Firebase)
+  document.getElementById('screen-exam').style.display = 'none';
+  const rs = document.getElementById('screen-result');
+  rs.style.display = 'flex';
+  document.getElementById('res-name').textContent = studentName;
+  document.getElementById('res-time').textContent = timeStr;
+  document.getElementById('res-answered').textContent = `${answered} / ${selectedQuestions.length}`;
+  document.getElementById('res-infractions').textContent = penalties;
+
+  const sc = document.getElementById('score-circle');
+  sc.className = 'score-circle ' + (displayScore >= 80 ? 'pass' : 'fail');
+  document.getElementById('score-num').textContent = displayScore;
+
+  const badge = document.getElementById('score-badge');
+  if (displayScore >= 80) {
+    badge.textContent = '✓ Aprobado (calificación automática)';
+    badge.style.cssText = 'display:inline-block;padding:4px 16px;border-radius:20px;font-size:0.85rem;font-weight:600;margin-bottom:1rem;background:var(--green-light);color:var(--green);';
+  } else {
+    badge.textContent = '✗ Pendiente de revisión';
+    badge.style.cssText = 'display:inline-block;padding:4px 16px;border-radius:20px;font-size:0.85rem;font-weight:600;margin-bottom:1rem;background:var(--amber-light);color:var(--amber);';
+  }
+  document.getElementById('result-title').textContent = '¡Examen enviado correctamente!';
+
+  // Save to Firebase in background
+  try {
+    await fbPush(record);
+  } catch(e) {
+    console.warn('Firebase save failed, saving locally as backup:', e);
+    const bk = JSON.parse(localStorage.getItem('exam_backup') || '[]');
+    bk.push(record);
+    localStorage.setItem('exam_backup', JSON.stringify(bk));
+  }
+}
+
+// ── PANEL PROFESOR ────────────────────────────────────────────────
+const TEACHER_PWD = 'MKT2025prof';
+let teacherResults = [];
+
+function checkTeacherPwd() {
+  const val = document.getElementById('teacher-pwd').value;
+  if (val === TEACHER_PWD) {
+    document.getElementById('teacher-modal').style.display = 'none';
+    document.getElementById('teacher-pwd').value = '';
+    document.getElementById('pwd-error').textContent = '';
+    showTeacherPanel();
+  } else {
+    document.getElementById('pwd-error').textContent = 'Contraseña incorrecta. Intenta de nuevo.';
+  }
+}
+
+async function showTeacherPanel() {
+  document.getElementById('screen-start').style.display = 'none';
+  document.getElementById('screen-result').style.display = 'none';
+  document.getElementById('screen-teacher').style.display = 'block';
+  showTab('tab-results');
+
+  document.getElementById('teacher-stats').innerHTML = '<p style="color:var(--text-muted);font-size:0.9rem;padding:1rem 0;">Cargando resultados desde Firebase…</p>';
+  document.getElementById('results-table').innerHTML = '';
+
+  try {
+    teacherResults = await fbGetAll();
+    teacherResults.sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
+    renderTeacherPanel();
+  } catch(e) {
+    document.getElementById('teacher-stats').innerHTML = `<p style="color:var(--red);font-size:0.9rem;padding:1rem 0;">Error al conectar con Firebase: ${e.message}. Verifica tu conexión a internet.</p>`;
+  }
+}
+
+function renderTeacherPanel() {
+  const results = teacherResults;
+  const statsDiv = document.getElementById('teacher-stats');
+  const tableEl = document.getElementById('results-table');
+
+  if (results.length === 0) {
+    statsDiv.innerHTML = '<p style="color:var(--text-muted);font-size:0.9rem;">No hay resultados registrados aún.</p>';
+    tableEl.innerHTML = '<tr><td colspan="8" style="padding:2rem;text-align:center;color:var(--text-muted);">Cuando los alumnos completen el examen, sus resultados aparecerán aquí.</td></tr>';
+    return;
+  }
+
+  const scores = results.map(r => r.score);
+  const avg = Math.round(scores.reduce((a,b) => a+b,0) / scores.length);
+  const passed = results.filter(r => r.score >= 80).length;
+
+  statsDiv.innerHTML = `
+    <div class="result-stat"><div class="stat-label">Total alumnos</div><div class="stat-val">${results.length}</div></div>
+    <div class="result-stat"><div class="stat-label">Promedio auto</div><div class="stat-val">${avg}/100</div></div>
+    <div class="result-stat"><div class="stat-label">Aprobados ≥80</div><div class="stat-val" style="color:var(--green)">${passed}</div></div>
+    <div class="result-stat"><div class="stat-label">Reprobados</div><div class="stat-val" style="color:var(--red)">${results.length - passed}</div></div>
+    <div class="result-stat"><div class="stat-label">Calif. más alta</div><div class="stat-val">${Math.max(...scores)}</div></div>
+    <div class="result-stat"><div class="stat-label">Calif. más baja</div><div class="stat-val">${Math.min(...scores)}</div></div>
+  `;
+
+  const th = `<thead><tr style="background:var(--purple);color:#fff;">
+    <th style="padding:10px 14px;text-align:left;font-weight:600;font-size:0.82rem;">Alumno</th>
+    <th style="padding:10px 14px;text-align:left;font-weight:600;font-size:0.82rem;">Fecha</th>
+    <th style="padding:10px 12px;font-weight:600;font-size:0.82rem;text-align:center;">Tiempo</th>
+    <th style="padding:10px 12px;font-weight:600;font-size:0.82rem;text-align:center;">Calif. Auto</th>
+    <th style="padding:10px 12px;font-weight:600;font-size:0.82rem;text-align:center;">Respondidas</th>
+    <th style="padding:10px 12px;font-weight:600;font-size:0.82rem;text-align:center;">Abiertas</th>
+    <th style="padding:10px 12px;font-weight:600;font-size:0.82rem;text-align:center;">Infracciones</th>
+    <th style="padding:10px 12px;font-weight:600;font-size:0.82rem;text-align:center;">Detalle</th>
+  </tr></thead>`;
+
+  const rows = results.map((r, ri) => {
+    const displayScore = r.finalScore !== undefined ? r.finalScore : r.score;
+    const pass = displayScore >= 80;
+    const scoreColor = pass ? 'var(--green)' : 'var(--red)';
+    const scoreLabel = r.finalScore !== undefined ? `${r.finalScore}/100` : `${r.score}/100 <span style="font-size:0.7rem;color:var(--amber)">auto</span>`;
+    return `<tr style="border-bottom:1px solid var(--border);${ri%2===0?'background:var(--bg);':'background:var(--bg2);'}">
+      <td style="padding:10px 14px;font-weight:500;font-size:0.88rem;">${r.name}</td>
+      <td style="padding:10px 14px;font-size:0.82rem;color:var(--text-muted);">${r.date}</td>
+      <td style="padding:10px 12px;text-align:center;font-size:0.88rem;">${r.time}</td>
+      <td style="padding:10px 12px;text-align:center;font-weight:700;color:${scoreColor};font-size:0.95rem;">${scoreLabel}</td>
+      <td style="padding:10px 12px;text-align:center;font-size:0.88rem;">${r.answered}/${r.total}</td>
+      <td style="padding:10px 12px;text-align:center;font-size:0.88rem;">${r.openAnswered}/${r.openCount} <span style="font-size:0.75rem;color:var(--text-muted)">resp.</span></td>
+      <td style="padding:10px 12px;text-align:center;font-size:0.88rem;color:${r.penalties>0?'var(--red)':'var(--text-muted)'};">${r.penalties}</td>
+      <td style="padding:10px 12px;text-align:center;"><button onclick="showDetail(${ri})" style="background:var(--purple-light);color:var(--purple-dark);border:none;border-radius:6px;padding:4px 12px;cursor:pointer;font-size:0.8rem;font-weight:600;">Ver y calificar</button></td>
+    </tr>`;
+  }).join('');
+
+  tableEl.innerHTML = th + `<tbody>${rows}</tbody>`;
+}
+
+// ── AI GRADING ────────────────────────────────────────────────────
+let activeStudentIdx = null;
+let openScores = {};   // { qIdx: { suggested, final, feedback } }
+
+async function showDetail(ri) {
+  activeStudentIdx = ri;
+  openScores = {};
+  const r = teacherResults[ri];
+  // Pre-load any saved open scores from Firebase record
+  if (r.openScores) openScores = JSON.parse(JSON.stringify(r.openScores));
+
+  renderDetail(ri);
+  document.getElementById('detail-panel').scrollIntoView({behavior:'smooth'});
+}
+
+function renderDetail(ri) {
+  const r = teacherResults[ri];
+  const detail = document.getElementById('detail-panel');
+  const typeLabel = {vf:'V/F', om:'Opción Múltiple', ab:'Abierta', cp:'Caso Práctico'};
+  const typeBadge  = {vf:'badge-vf', om:'badge-om', ab:'badge-ab', cp:'badge-cp'};
+
+  const autoScore = r.score;
+  const openTotal = Object.values(openScores).reduce((s,v) => s + (v.final !== undefined ? v.final : 0), 0);
+  const openCount = r.questions.filter(q => q.type === 'ab' || q.type === 'cp').length;
+  const openGraded = Object.keys(openScores).length;
+  const finalScore = Math.min(100, autoScore + openTotal);
+
+  let html = `<div style="background:var(--bg);border-radius:var(--radius);border:1px solid var(--border);padding:1.5rem;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.2rem;flex-wrap:wrap;gap:12px;">
+      <div>
+        <h3 style="font-size:1rem;font-weight:700;color:var(--purple-dark);margin-bottom:4px;">Respuestas de: ${r.name}</h3>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:0.82rem;color:var(--text-muted);">
+          <span>Auto: <strong style="color:var(--purple)">${autoScore}/100</strong></span>
+          <span>Abiertas calificadas: <strong>${openGraded}/${openCount}</strong></span>
+          <span>Calificación final estimada: <strong style="color:${finalScore>=80?'var(--green)':'var(--red)'}">${finalScore}/100</strong></span>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button onclick="gradeAllWithAI(${ri})" style="background:var(--purple);color:#fff;border:none;border-radius:6px;padding:7px 14px;cursor:pointer;font-size:0.82rem;font-weight:600;">✦ Calificar todo con IA</button>
+        <button onclick="saveOpenScores(${ri})" style="background:var(--teal);color:#fff;border:none;border-radius:6px;padding:7px 14px;cursor:pointer;font-size:0.82rem;font-weight:600;">Guardar calificaciones</button>
+        <button onclick="exportStudentPDF(${ri})" style="background:var(--amber);color:#fff;border:none;border-radius:6px;padding:7px 14px;cursor:pointer;font-size:0.82rem;font-weight:600;">PDF reporte</button>
+        <button onclick="document.getElementById('detail-panel').innerHTML=''" style="background:transparent;border:1px solid var(--border);border-radius:6px;padding:7px 12px;cursor:pointer;font-size:0.82rem;color:var(--text-muted);">Cerrar ✕</button>
+      </div>
+    </div>`;
+
+  r.questions.forEach((q, i) => {
+    let ansDisplay = '', statusBadge = '';
+    const opts = ['A','B','C','D'];
+    const isOpen = q.type === 'ab' || q.type === 'cp';
+
+    if (q.type === 'vf') {
+      ansDisplay = q.answer === 'V' ? '✓ Verdadero' : q.answer === 'F' ? '✗ Falso' : '<em style="color:var(--text-muted)">Sin respuesta</em>';
+      if (!q.answer) statusBadge = `<span style="background:var(--gray-light);color:var(--gray);padding:2px 8px;border-radius:10px;font-size:0.75rem;font-weight:600;">Sin respuesta</span>`;
+      else statusBadge = q.correct
+        ? `<span style="background:var(--green-light);color:var(--green);padding:2px 8px;border-radius:10px;font-size:0.75rem;font-weight:600;">✓ Correcto +5 pts</span>`
+        : `<span style="background:var(--red-light);color:var(--red);padding:2px 8px;border-radius:10px;font-size:0.75rem;font-weight:600;">✗ Incorrecto · Correcta: ${q.correctAnswer==='V'?'Verdadero':'Falso'}</span>`;
+    } else if (q.type === 'om') {
+      ansDisplay = (q.answer !== '' && q.answer !== null && q.answer !== undefined) ? `Opción ${opts[q.answer]}` : '<em style="color:var(--text-muted)">Sin respuesta</em>';
+      if (q.answer === '' || q.answer === null || q.answer === undefined) statusBadge = `<span style="background:var(--gray-light);color:var(--gray);padding:2px 8px;border-radius:10px;font-size:0.75rem;font-weight:600;">Sin respuesta</span>`;
+      else statusBadge = q.correct
+        ? `<span style="background:var(--green-light);color:var(--green);padding:2px 8px;border-radius:10px;font-size:0.75rem;font-weight:600;">✓ Correcto +5 pts</span>`
+        : `<span style="background:var(--red-light);color:var(--red);padding:2px 8px;border-radius:10px;font-size:0.75rem;font-weight:600;">✗ Incorrecto · Correcta: ${opts[q.correctAnswer]}</span>`;
+    } else {
+      ansDisplay = q.answer ? `<div style="white-space:pre-wrap;line-height:1.6;color:var(--text);">${q.answer}</div>` : '<em style="color:var(--text-muted)">Sin respuesta</em>';
+      statusBadge = openScores[i]
+        ? `<span style="background:var(--green-light);color:var(--green);padding:2px 8px;border-radius:10px;font-size:0.75rem;font-weight:600;">Calificada: ${openScores[i].final}/5</span>`
+        : `<span style="background:var(--amber-light);color:var(--amber);padding:2px 8px;border-radius:10px;font-size:0.75rem;font-weight:600;">Pendiente de calificar</span>`;
+    }
+
+    const fullQ = q.fullText || q.text;
+
+    html += `<div id="qcard-${i}" style="border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-bottom:12px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+        <span style="font-size:0.78rem;font-weight:700;color:var(--text-muted);">P${i+1}</span>
+        <span class="q-type-badge ${typeBadge[q.type]}">${typeLabel[q.type]}</span>
+        <span style="font-size:0.75rem;color:var(--text-muted);">${q.topic}</span>
+        ${statusBadge}
+        ${isOpen && !openScores[i] ? `<button onclick="gradeOneWithAI(${ri},${i})" style="background:var(--purple-light);color:var(--purple-dark);border:none;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:0.75rem;font-weight:600;">✦ Sugerir con IA</button>` : ''}
+      </div>
+      ${q.caso ? `<div style="background:var(--amber-light);border-radius:6px;border-left:3px solid var(--amber);padding:8px 12px;font-size:0.82rem;color:#633806;margin-bottom:8px;"><strong>Situación:</strong> ${q.caso}</div>` : ''}
+      <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:8px;line-height:1.5;">${fullQ}</p>
+      <div style="background:var(--bg2);border-radius:6px;padding:10px 14px;font-size:0.88rem;margin-bottom:${isOpen?'10px':'0'};">
+        <strong>Respuesta del alumno:</strong><br>${ansDisplay}
+      </div>
+      ${isOpen ? renderOpenGrader(i) : ''}
+    </div>`;
+  });
+
+  html += `</div>`;
+  detail.innerHTML = html;
+}
+
+function renderOpenGrader(i) {
+  const sc = openScores[i];
+  if (!sc) return `<div id="ai-box-${i}"></div>`;
+
+  return `<div id="ai-box-${i}" style="background:var(--purple-light);border-radius:8px;padding:12px 14px;border:1px solid rgba(83,74,183,0.2);">
+    <div style="font-size:0.8rem;font-weight:600;color:var(--purple-dark);margin-bottom:6px;">✦ Sugerencia de IA</div>
+    <div style="font-size:0.85rem;color:var(--text);margin-bottom:10px;line-height:1.6;">${sc.feedback}</div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span style="font-size:0.82rem;color:var(--text-muted);">Calificación sugerida: <strong>${sc.suggested}/5</strong></span>
+      <span style="font-size:0.82rem;color:var(--text-muted);">→ Calificación final:</span>
+      <select onchange="updateOpenScore(${i}, this.value)" style="border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:0.85rem;background:var(--bg);">
+        ${[0,1,2,3,4,5].map(v => `<option value="${v}" ${sc.final===v?'selected':''}>${v} pts</option>`).join('')}
+      </select>
+    </div>
+  </div>`;
+}
+
+function updateOpenScore(i, val) {
+  if (!openScores[i]) openScores[i] = {suggested:0, feedback:'', final:0};
+  openScores[i].final = parseInt(val);
+  // Update header totals without full re-render
+  const r = teacherResults[activeStudentIdx];
+  const autoScore = r.score;
+  const openTotal = Object.values(openScores).reduce((s,v) => s + (v.final !== undefined ? v.final : 0), 0);
+  const finalScore = Math.min(100, autoScore + openTotal);
+  const openCount = r.questions.filter(q => q.type === 'ab' || q.type === 'cp').length;
+  const openGraded = Object.keys(openScores).length;
+}
+
+async function gradeOneWithAI(ri, qi) {
+  const r = teacherResults[ri];
+  const q = r.questions[qi];
+  if (!q.answer || q.answer.toString().trim().length < 5) {
+    openScores[qi] = {suggested:0, final:0, feedback:'El alumno no proporcionó una respuesta.'};
+    renderDetail(ri);
+    return;
+  }
+
+  const box = document.getElementById(`ai-box-${qi}`);
+  if (box) box.innerHTML = `<div style="font-size:0.82rem;color:var(--purple);padding:8px 0;">✦ Analizando respuesta…</div>`;
+
+  try {
+    const result = await callClaudeGrader(q);
+    openScores[qi] = {suggested: result.score, final: result.score, feedback: result.feedback};
+    renderDetail(ri);
+  } catch(e) {
+    if (box) box.innerHTML = `<div style="font-size:0.82rem;color:var(--red);padding:8px 0;">Error al conectar con IA: ${e.message}</div>`;
+  }
+}
+
+async function gradeAllWithAI(ri) {
+  const r = teacherResults[ri];
+  const openQs = r.questions.map((q,i) => ({q,i})).filter(({q}) => (q.type==='ab'||q.type==='cp') && q.answer && q.answer.toString().trim().length > 5);
+
+  if (openQs.length === 0) { alert('No hay respuestas abiertas para calificar.'); return; }
+
+  // Show loading state on all open cards
+  openQs.forEach(({i}) => {
+    const box = document.getElementById(`ai-box-${i}`);
+    if (box) box.innerHTML = `<div style="font-size:0.82rem;color:var(--purple);padding:8px 0;">✦ Analizando respuesta…</div>`;
+  });
+
+  // Grade sequentially to avoid rate limits
+  for (const {q, i} of openQs) {
+    try {
+      const result = await callClaudeGrader(q);
+      openScores[i] = {suggested: result.score, final: result.score, feedback: result.feedback};
+    } catch(e) {
+      openScores[i] = {suggested:0, final:0, feedback:`Error al calificar: ${e.message}`};
+    }
+  }
+  renderDetail(ri);
+}
+
+async function callClaudeGrader(q) {
+  const prompt = `Eres un profesor universitario evaluando un examen de Mercadotecnia de Servicios (5° cuatrimestre).
+
+PREGUNTA (Tema: ${q.topic}):
+${q.fullText || q.text}
+${q.caso ? '\nSITUACIÓN: ' + q.caso : ''}
+
+RESPUESTA DEL ALUMNO:
+"${q.answer}"
+
+CRITERIOS DE EVALUACIÓN (0 a 5 puntos):
+5 = Respuesta completa, demuestra comprensión clara del concepto, usa terminología correcta y da ejemplo relevante.
+4 = Respuesta correcta con pequeñas omisiones o sin ejemplo.
+3 = Respuesta parcialmente correcta, entiende la idea principal pero le falta profundidad.
+2 = Menciona conceptos relacionados pero no responde directamente la pregunta.
+1 = Intento de respuesta pero con errores conceptuales significativos.
+0 = Sin respuesta, respuesta irrelevante o completamente incorrecta.
+
+Responde ÚNICAMENTE con JSON válido, sin markdown, sin texto adicional:
+{"score": <número entero 0-5>, "feedback": "<2-3 oraciones explicando la calificación en español, mencionando qué estuvo bien y qué faltó>"}`;
+
+  const response = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 400,
+      messages: [{role:'user', content: prompt}]
+    })
+  });
+
+  if (!response.ok) throw new Error(`API error ${response.status}`);
+  const data = await response.json();
+  const text = data.content[0].text.trim();
+  const clean = text.replace(/```json|```/g,'').trim();
+  return JSON.parse(clean);
+}
+
+async function saveOpenScores(ri) {
+  const r = teacherResults[ri];
+  const autoScore = r.score;
+  const openTotal = Object.values(openScores).reduce((s,v) => s + (v.final !== undefined ? v.final : 0), 0);
+  const finalScore = Math.min(100, autoScore + openTotal);
+
+  try {
+    await fetch(`${FB_URL}/resultados/${r._key}.json`, {
+      method: 'PATCH',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({openScores, finalScore})
+    });
+    teacherResults[ri].openScores = openScores;
+    teacherResults[ri].finalScore = finalScore;
+    alert(`✓ Calificaciones guardadas. Calificación final: ${finalScore}/100`);
+    renderTeacherPanel();
+    renderDetail(ri);
+  } catch(e) {
+    alert('Error al guardar en Firebase: ' + e.message);
+  }
+}
+
+function exportStudentPDF(ri) {
+  const r = teacherResults[ri];
+  const autoScore = r.score;
+  const openTotal = Object.values(openScores).reduce((s,v) => s + (v.final !== undefined ? v.final : 0), 0);
+  const finalScore = r.finalScore !== undefined ? r.finalScore : Math.min(100, autoScore + openTotal);
+  const typeLabel = {vf:'V/F', om:'Opción Múltiple', ab:'Abierta', cp:'Caso Práctico'};
+  const opts = ['A','B','C','D'];
+
+  let html = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+  <title>Reporte - ${r.name}</title>
+  <style>
+    body{font-family:Arial,sans-serif;max-width:800px;margin:0 auto;padding:32px;color:#2C2C2A;font-size:13px;}
+    h1{font-size:18px;color:#3C3489;margin-bottom:4px;}
+    .subtitle{color:#888;font-size:12px;margin-bottom:20px;}
+    .meta{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:24px;}
+    .meta-item{background:#F9F8F5;border-radius:6px;padding:10px 14px;}
+    .meta-item .l{font-size:10px;color:#888;text-transform:uppercase;margin-bottom:3px;}
+    .meta-item .v{font-weight:700;font-size:15px;}
+    .pass{color:#3B6D11;} .fail{color:#A32D2D;}
+    .qcard{border:1px solid #e0ddd5;border-radius:6px;padding:12px;margin-bottom:10px;page-break-inside:avoid;}
+    .qhead{display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap;}
+    .badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;}
+    .badge-vf{background:#E1F5EE;color:#0F6E56;}
+    .badge-om{background:#EEEDFE;color:#3C3489;}
+    .badge-ab{background:#FAECE7;color:#D85A30;}
+    .badge-cp{background:#FAEEDA;color:#BA7517;}
+    .ans{background:#F9F8F5;border-radius:4px;padding:8px 12px;margin-top:6px;font-size:12px;white-space:pre-wrap;}
+    .ai-box{background:#EEEDFE;border-radius:4px;padding:8px 12px;margin-top:6px;font-size:11px;border-left:3px solid #534AB7;}
+    .correct{color:#3B6D11;font-weight:700;} .wrong{color:#A32D2D;font-weight:700;}
+    .footer{margin-top:32px;border-top:1px solid #e0ddd5;padding-top:12px;color:#888;font-size:11px;text-align:center;}
+  </style></head><body>
+  <h1>Reporte de Examen — Mercadotecnia Digital</h1>
+  <div class="subtitle">5° Cuatrimestre · Generado el ${new Date().toLocaleString('es-MX')}</div>
+  <div class="meta">
+    <div class="meta-item"><div class="l">Alumno</div><div class="v">${r.name}</div></div>
+    <div class="meta-item"><div class="l">Fecha</div><div class="v" style="font-size:12px;">${r.date}</div></div>
+    <div class="meta-item"><div class="l">Tiempo</div><div class="v">${r.time}</div></div>
+    <div class="meta-item"><div class="l">Calificación final</div><div class="v ${finalScore>=80?'pass':'fail'}">${finalScore}/100</div></div>
+  </div>`;
+
+  r.questions.forEach((q, i) => {
+    const isOpen = q.type === 'ab' || q.type === 'cp';
+    const sc = r.openScores ? r.openScores[i] : openScores[i];
+    let statusText = '';
+    if (q.type === 'vf') statusText = q.correct ? `<span class="correct">✓ Correcto (+5)</span>` : `<span class="wrong">✗ Incorrecto (Correcta: ${q.correctAnswer==='V'?'Verdadero':'Falso'})</span>`;
+    else if (q.type === 'om') statusText = q.correct ? `<span class="correct">✓ Correcto (+5)</span>` : `<span class="wrong">✗ Incorrecto (Correcta: ${opts[q.correctAnswer]})</span>`;
+    else statusText = sc ? `<span class="correct">Calificada: ${sc.final}/5</span>` : `<span style="color:#BA7517;font-weight:700;">Pendiente</span>`;
+
+    html += `<div class="qcard">
+      <div class="qhead">
+        <span style="font-size:11px;font-weight:700;color:#888;">P${i+1}</span>
+        <span class="badge badge-${q.type}">${typeLabel[q.type]}</span>
+        <span style="font-size:11px;color:#888;">${q.topic}</span>
+        ${statusText}
+      </div>
+      ${q.caso ? `<div style="background:#FAEEDA;border-left:3px solid #BA7517;padding:6px 10px;border-radius:4px;font-size:11px;color:#633806;margin-bottom:6px;"><strong>Situación:</strong> ${q.caso}</div>` : ''}
+      <div style="font-size:12px;color:#5F5E5A;margin-bottom:4px;">${q.fullText||q.text}</div>
+      <div class="ans"><strong>Respuesta:</strong> ${q.answer || 'Sin respuesta'}</div>
+      ${isOpen && sc ? `<div class="ai-box"><strong>Retroalimentación IA:</strong> ${sc.feedback}</div>` : ''}
+    </div>`;
+  });
+
+  html += `<div class="footer">Mercadotecnia de Servicios · 5° Cuatrimestre · Examen generado con sistema de evaluación</div></body></html>`;
+
+  const win = window.open('', '_blank');
+  win.document.write(html);
+  win.document.close();
+  setTimeout(() => win.print(), 600);
+}
+
+function exportCSV() {
+  const results = teacherResults;
+  if (results.length === 0) { alert('No hay resultados para exportar.'); return; }
+
+  const header = ['Alumno','Fecha','Tiempo','Calificación Auto (/100)','Aprobado (>=80)','Respondidas','Abiertas Respondidas','Infracciones'];
+  let csv = '\uFEFF' + header.join(',') + '\n';
+  results.forEach(r => {
+    csv += [`"${r.name}"`, `"${r.date}"`, r.time, r.score,
+      r.score >= 80 ? 'Sí' : 'No',
+      `${r.answered}/${r.total}`,
+      `${r.openAnswered}/${r.openCount}`,
+      r.penalties].join(',') + '\n';
+  });
+
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'resultados_examen_mercadotecnia.csv';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+async function clearResults() {
+  if (!confirm('¿Seguro que quieres borrar TODOS los resultados de Firebase? Esta acción no se puede deshacer.')) return;
+  try {
+    await Promise.all(teacherResults.map(r => fbDelete(r._key)));
+    teacherResults = [];
+    renderTeacherPanel();
+    document.getElementById('detail-panel').innerHTML = '';
+  } catch(e) {
+    alert('Error al borrar: ' + e.message);
+  }
+}
+
+// ── TABS ─────────────────────────────────────────────────────────
+function showTab(tab) {
+  document.getElementById('tab-results').style.display = tab === 'tab-results' ? 'block' : 'none';
+  document.getElementById('tab-unlock').style.display  = tab === 'tab-unlock'  ? 'block' : 'none';
+  document.getElementById('btn-tab-results').style.background = tab === 'tab-results' ? 'var(--purple)' : 'transparent';
+  document.getElementById('btn-tab-results').style.color = tab === 'tab-results' ? '#fff' : 'var(--purple)';
+  document.getElementById('btn-tab-unlock').style.background  = tab === 'tab-unlock'  ? 'var(--purple)' : 'transparent';
+  document.getElementById('btn-tab-unlock').style.color  = tab === 'tab-unlock'  ? '#fff' : 'var(--purple)';
+  if (tab === 'tab-unlock') loadAttempts();
+}
+
+// ── UNLOCK ────────────────────────────────────────────────────────
+async function unlockStudent() {
+  const val = document.getElementById('unlock-input').value.trim();
+  const msg = document.getElementById('unlock-msg');
+  if (!val) { msg.style.color = 'var(--red)'; msg.textContent = 'Escribe la matrícula a desbloquear.'; return; }
+  try {
+    await fbUnlockMatricula(val);
+    msg.style.color = 'var(--green)';
+    msg.textContent = '✓ Matrícula ' + val + ' desbloqueada correctamente. El alumno puede intentar de nuevo.';
+    document.getElementById('unlock-input').value = '';
+    loadAttempts();
+  } catch(e) {
+    msg.style.color = 'var(--red)';
+    msg.textContent = 'Error: ' + e.message;
+  }
+}
+
+async function loadAttempts() {
+  const table = document.getElementById('attempts-table');
+  table.innerHTML = '<tr><td colspan="4" style="padding:1rem;text-align:center;color:var(--text-muted);">Cargando…</td></tr>';
+  try {
+    const attempts = await fbGetAllAttempts();
+    if (attempts.length === 0) {
+      table.innerHTML = '<tr><td colspan="4" style="padding:1.5rem;text-align:center;color:var(--text-muted);">No hay intentos registrados.</td></tr>';
+      return;
+    }
+    const th = `<thead><tr style="background:var(--purple);color:#fff;">
+      <th style="padding:10px 14px;text-align:left;font-weight:600;font-size:0.82rem;">Alumno</th>
+      <th style="padding:10px 14px;text-align:left;font-weight:600;font-size:0.82rem;">Matrícula</th>
+      <th style="padding:10px 14px;text-align:left;font-weight:600;font-size:0.82rem;">Fecha de intento</th>
+      <th style="padding:10px 12px;font-weight:600;font-size:0.82rem;text-align:center;">Acción</th>
+    </tr></thead>`;
+    const rows = attempts.map((a, i) => `<tr style="border-bottom:1px solid var(--border);${i%2===0?'background:var(--bg);':'background:var(--bg2);'}">
+      <td style="padding:10px 14px;font-size:0.88rem;font-weight:500;">${a.name || '—'}</td>
+      <td style="padding:10px 14px;font-size:0.88rem;">${a.matricula || a._key}</td>
+      <td style="padding:10px 14px;font-size:0.82rem;color:var(--text-muted);">${a.date || '—'}</td>
+      <td style="padding:10px 12px;text-align:center;">
+        <button onclick="unlockByKey('${a.matricula || a._key}', this)" style="background:var(--coral-light);color:var(--coral);border:none;border-radius:6px;padding:4px 12px;cursor:pointer;font-size:0.8rem;font-weight:600;">Desbloquear</button>
+      </td>
+    </tr>`).join('');
+    table.innerHTML = th + `<tbody>${rows}</tbody>`;
+  } catch(e) {
+    table.innerHTML = `<tr><td colspan="4" style="padding:1rem;color:var(--red);">${e.message}</td></tr>`;
+  }
+}
+
+async function unlockByKey(matricula, btn) {
+  btn.disabled = true;
+  btn.textContent = '…';
+  try {
+    await fbUnlockMatricula(matricula);
+    btn.closest('tr').style.opacity = '0.4';
+    btn.textContent = '✓ Desbloqueado';
+    btn.style.background = 'var(--green-light)';
+    btn.style.color = 'var(--green)';
+  } catch(e) {
+    btn.disabled = false;
+    btn.textContent = 'Error';
+  }
+}
+</script>
+</body>
+</html>
